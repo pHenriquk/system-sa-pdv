@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
     "dev:all": "node scripts/dev-all.js",
     "dev:api": "node server/index.js",
-    "start": "node server/index.js",
+    "start": "npm run db:migrate && node server/index.js",
     "start:api": "node server/index.js",
     "db:migrate": "node scripts/migrate.js",
     "db:import-ibpt": "node scripts/import-ibpt.js",

@@ -3,6 +3,7 @@ import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import bcrypt from 'bcryptjs'
+import { fileURLToPath } from 'node:url'
 import { config } from './config.js'
 import { createCommerceRouter } from './commerce-router.js'
 import { pool } from './database.js'
@@ -455,6 +456,18 @@ app.use(
     requireSameOrigin,
   }),
 )
+
+if (config.production) {
+  const distDirectory = fileURLToPath(new URL('../dist/', import.meta.url))
+  app.use(express.static(distDirectory, { index: 'index.html' }))
+  app.get('/{*path}', (request, response, next) => {
+    if (request.path.startsWith('/api/')) {
+      next()
+      return
+    }
+    response.sendFile(fileURLToPath(new URL('../dist/index.html', import.meta.url)))
+  })
+}
 
 app.use((error, _request, response, next) => {
   if (error.statusCode) {
