@@ -15,10 +15,11 @@ import ProductsPage from './pages/ProductsPage.jsx'
 import SalesPage from './pages/SalesPage.jsx'
 import StockPage from './pages/StockPage.jsx'
 import SuppliersPage from './pages/SuppliersPage.jsx'
+import PlatformApprovalsPage from './pages/PlatformApprovalsPage.jsx'
 import { getSession, login, logout, requestOrganization } from './services/auth-api.js'
 import './App.css'
 
-function App() {
+function MainApp() {
   const [user, setUser] = useState(null)
   const [authStatus, setAuthStatus] = useState('loading')
   const [startupError, setStartupError] = useState('')
@@ -117,6 +118,13 @@ function App() {
       {page}
     </AppLayout>
   )
+}
+
+function App() {
+  if (window.location.pathname.startsWith('/platform')) {
+    return <PlatformApprovalsPage />
+  }
+  return <MainApp />
 }
 
 export default App

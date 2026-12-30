@@ -648,3 +648,62 @@ h1, h2, p { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.platform-page {
+  min-height: 100vh;
+  padding: 28px clamp(18px, 4vw, 56px) 48px;
+  background: radial-gradient(circle at top right, rgba(47, 111, 180, .12), transparent 28%), #09111d;
+}
+
+.platform-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 42px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #1a2a3d;
+}
+
+.platform-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.platform-tab {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #23384e;
+  border-radius: 7px;
+  color: #96a6ba;
+  background: #101c2a;
+  cursor: pointer;
+}
+
+.platform-tab--active {
+  border-color: #3f86c8;
+  color: #eaf3ff;
+  background: #173454;
+}
+
+.platform-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.platform-reject {
+  color: #efaaa5;
+  border-color: rgba(207, 92, 82, .28);
+  background: rgba(173, 62, 54, .08);
+}
+
+.platform-login-card {
+  max-width: 440px;
+}
+
+@media (max-width: 760px) {
+  .platform-page { padding: 18px 14px 36px; }
+  .platform-header { align-items: flex-start; margin-bottom: 28px; }
+  .platform-tabs { overflow-x: auto; }
+  .platform-tab { white-space: nowrap; }
+}

@@ -34,6 +34,7 @@ O inicializador encerra listeners antigos nas portas da API e do Vite, inicia a 
 ## O que já funciona e o que ainda não foi migrado
 
 - Login, solicitação de cadastro de empresa e sessão centralizada pela API.
+- Painel administrativo em `/platform` para aprovar ou rejeitar solicitações de empresas com o token de operador.
 - Cadastro e edição de produtos, pesquisa, PDV, vendas e indicadores são centralizados e filtrados pela empresa autenticada.
 - A finalização da venda, a baixa do estoque e o lançamento de receita ocorrem na mesma transação PostgreSQL. Cancelamentos repõem o estoque, registram o estorno financeiro e preservam o histórico da venda.
 - A página Vendas lista os registros recentes e permite cancelar uma venda concluída. O estorno é apenas contábil no sistema; não solicita reembolso a adquirentes ou provedores PIX.
