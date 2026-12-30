@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+dist/
+node_modules/
+.vite/
+*.log
+coverage/
+test-results/
+.DS_Store
