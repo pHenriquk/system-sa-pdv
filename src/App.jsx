@@ -16,7 +16,7 @@ import SalesPage from './pages/SalesPage.jsx'
 import StockPage from './pages/StockPage.jsx'
 import SuppliersPage from './pages/SuppliersPage.jsx'
 import PlatformApprovalsPage from './pages/PlatformApprovalsPage.jsx'
-import { getSession, login, logout, requestOrganization } from './services/auth-api.js'
+import { getSession, login, logout, requestOrganization, requestPasswordReset, resetPassword } from './services/auth-api.js'
 import './App.css'
 
 function MainApp() {
@@ -54,6 +54,12 @@ function MainApp() {
   async function authenticate(credentials, mode) {
     if (mode === 'register') {
       return requestOrganization(credentials)
+    }
+    if (mode === 'reset-request') {
+      return requestPasswordReset(credentials.email)
+    }
+    if (mode === 'reset') {
+      return resetPassword(credentials.token, credentials.password)
     }
 
     const { user: account } = await login(credentials)

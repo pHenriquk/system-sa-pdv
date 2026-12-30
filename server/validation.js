@@ -66,3 +66,20 @@ export function parseLogin(body) {
 export function isUuid(value) {
   return typeof value === 'string' && UUID_PATTERN.test(value)
 }
+
+export function parsePasswordResetRequest(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new Error('Informe seu e-mail.')
+  }
+  return { email: normalizedEmail(body.email) }
+}
+
+export function parsePasswordReset(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new Error('Informe o código e a nova senha.')
+  }
+  if (typeof body.token !== 'string' || !body.token) {
+    throw new Error('O link de recuperação é inválido.')
+  }
+  return { token: body.token, password: validPassword(body.password) }
+}

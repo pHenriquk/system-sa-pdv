@@ -45,3 +45,25 @@ export async function sendRegistrationThankYou({ to, name, companyName }) {
     console.error('Não foi possível enviar o e-mail de agradecimento:', error.message)
   }
 }
+
+export async function sendPasswordReset({ to, name, resetUrl }) {
+  const transport = getTransport()
+  if (!transport) {
+    console.warn('Envio de e-mail desativado: configure SMTP_USER e SMTP_PASSWORD no ambiente.')
+    return
+  }
+
+  try {
+    const safeName = escapeHtml(name)
+    const safeResetUrl = escapeHtml(resetUrl)
+    await transport.sendMail({
+      from: config.smtp.from,
+      to,
+      subject: 'Recuperação de senha - SYSTEM S.A.',
+      text: `Olá, ${name}.\n\nUse este link para redefinir sua senha: ${resetUrl}\n\nO link expira em 30 minutos. Se você não solicitou esta alteração, ignore este e-mail.`,
+      html: `<p>Olá, <strong>${safeName}</strong>.</p><p>Use o link abaixo para redefinir sua senha:</p><p><a href="${safeResetUrl}">Redefinir senha</a></p><p>O link expira em 30 minutos. Se você não solicitou esta alteração, ignore este e-mail.</p><p>Equipe SYSTEM S.A.</p>`,
+    })
+  } catch (error) {
+    console.error('Não foi possível enviar o e-mail de recuperação:', error.message)
+  }
+}

@@ -6,8 +6,8 @@ import bcrypt from 'bcryptjs'
 import { config } from './config.js'
 import { createCommerceRouter } from './commerce-router.js'
 import { pool } from './database.js'
-import { isUuid, parseLogin, parseOrganizationRequest } from './validation.js'
-import { sendRegistrationThankYou } from './mailer.js'
+import { isUuid, parseLogin, parseOrganizationRequest, parsePasswordReset, parsePasswordResetRequest } from './validation.js'
+import { sendPasswordReset, sendRegistrationThankYou } from './mailer.js'
 
 const SESSION_COOKIE = 'system_sa_session'
 const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000
@@ -296,6 +296,87 @@ app.post('/api/auth/logout', requireSameOrigin, async (request, response) => {
   })
   response.status(204).end()
 })
+
+app.post(
+  '/api/auth/password-reset/request',
+  requireSameOrigin,
+  createLimiter(5, 'Muitas solicitações de recuperação. Tente novamente mais tarde.'),
+  async (request, response) => {
+    let resetRequest
+    try {
+      resetRequest = parsePasswordResetRequest(request.body)
+    } catch (error) {
+      response.status(400).json({ message: error.message })
+      return
+    }
+
+    const user = await pool.query(
+      `SELECT u.id, u.name, u.email
+       FROM users u
+       JOIN organizations o ON o.id = u.organization_id
+       WHERE u.email = $1 AND u.status = 'active' AND o.status = 'active'`,
+      [resetRequest.email],
+    )
+    if (user.rowCount > 0) {
+      const token = randomBytes(32).toString('base64url')
+      const expiresAt = new Date(Date.now() + 30 * 60 * 1000)
+      await pool.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [user.rows[0].id])
+      await pool.query(
+        'INSERT INTO password_reset_tokens (token_hash, user_id, expires_at) VALUES ($1, $2, $3)',
+        [sha256(token), user.rows[0].id, expiresAt],
+      )
+      const appOrigin = config.appOrigins.find((origin) => origin.startsWith('http')) || 'http://127.0.0.1:5173'
+      await sendPasswordReset({
+        to: user.rows[0].email,
+        name: user.rows[0].name,
+        resetUrl: `${appOrigin}/?reset=${encodeURIComponent(token)}`,
+      })
+    }
+    response.status(202).json({ message: 'Se o e-mail estiver cadastrado, enviaremos instruções de recuperação.' })
+  },
+)
+
+app.post(
+  '/api/auth/password-reset',
+  requireSameOrigin,
+  createLimiter(8, 'Muitas tentativas de recuperação. Tente novamente mais tarde.'),
+  async (request, response) => {
+    let reset
+    try {
+      reset = parsePasswordReset(request.body)
+    } catch (error) {
+      response.status(400).json({ message: error.message })
+      return
+    }
+
+    const tokenHash = sha256(reset.token)
+    const result = await pool.query(
+      `SELECT user_id FROM password_reset_tokens
+       WHERE token_hash = $1 AND expires_at > NOW()`,
+      [tokenHash],
+    )
+    if (result.rowCount === 0) {
+      response.status(400).json({ message: 'O link de recuperação expirou ou é inválido.' })
+      return
+    }
+
+    const passwordHash = await bcrypt.hash(reset.password, 12)
+    const client = await pool.connect()
+    try {
+      await client.query('BEGIN')
+      await client.query('UPDATE users SET password_hash = $2 WHERE id = $1', [result.rows[0].user_id, passwordHash])
+      await client.query('DELETE FROM auth_sessions WHERE user_id = $1', [result.rows[0].user_id])
+      await client.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [result.rows[0].user_id])
+      await client.query('COMMIT')
+      response.json({ message: 'Senha redefinida com sucesso.' })
+    } catch (error) {
+      await client.query('ROLLBACK')
+      throw error
+    } finally {
+      client.release()
+    }
+  },
+)
 
 app.get('/api/platform/organizations', authorizePlatformOperator, async (request, response) => {
   const status = request.query.status || 'pending'

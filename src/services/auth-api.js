@@ -30,3 +30,11 @@ export function requestOrganization(details) {
 export function logout() {
   return apiRequest('/api/auth/logout', { method: 'POST' })
 }
+
+export function requestPasswordReset(email) {
+  return apiRequest('/api/auth/password-reset/request', { method: 'POST', body: { email } })
+}
+
+export function resetPassword(token, password) {
+  return apiRequest('/api/auth/password-reset', { method: 'POST', body: { token, password } })
+}
