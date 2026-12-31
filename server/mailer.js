@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer'
+import { Resend } from 'resend'
 import { config } from './config.js'
 
 function escapeHtml(value) {
@@ -10,59 +10,64 @@ function escapeHtml(value) {
     .replaceAll("'", '&#039;')
 }
 
-function getTransport() {
-  if (!config.smtp.host || !config.smtp.user || !config.smtp.password) return null
+function getResendClient() {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) return null
+  return new Resend(apiKey)
+}
 
-  return nodemailer.createTransport({
-    host: config.smtp.host,
-    port: config.smtp.port,
-    secure: config.smtp.secure,
-    auth: {
-      user: config.smtp.user,
-      pass: config.smtp.password,
-    },
-  })
+function getFromAddress() {
+  // Prioriza EMAIL_FROM, depois mantém compatibilidade com config.smtp.from
+  return process.env.EMAIL_FROM || config.smtp?.from || 'onboarding@resend.dev'
 }
 
 export async function sendRegistrationThankYou({ to, name, companyName }) {
-  const transport = getTransport()
-  if (!transport) {
-    console.warn('Envio de e-mail desativado: configure SMTP_USER e SMTP_PASSWORD no ambiente.')
+  const resend = getResendClient()
+  if (!resend) {
+    console.warn('Envio de e-mail desativado: configure RESEND_API_KEY no ambiente.')
     return
   }
 
   try {
     const safeName = escapeHtml(name)
     const safeCompanyName = escapeHtml(companyName)
-    await transport.sendMail({
-      from: config.smtp.from,
-      to,
+    const { error } = await resend.emails.send({
+      from: getFromAddress(),
+      to: [to],
       subject: 'Obrigado por cadastrar sua empresa no SYSTEM S.A.',
       text: `Olá, ${name}!\n\nObrigado por solicitar o cadastro da empresa ${companyName} no SYSTEM S.A. Sua solicitação foi recebida e aguarda aprovação da equipe.\n\nAssim que a conta for aprovada, você poderá acessar o sistema com o e-mail informado.\n\nEquipe SYSTEM S.A.`,
       html: `<p>Olá, <strong>${safeName}</strong>!</p><p>Obrigado por solicitar o cadastro da empresa <strong>${safeCompanyName}</strong> no SYSTEM S.A.</p><p>Sua solicitação foi recebida e aguarda aprovação da equipe.</p><p>Assim que a conta for aprovada, você poderá acessar o sistema com o e-mail informado.</p><p>Equipe SYSTEM S.A.</p>`,
     })
+    if (error) {
+      console.error('Não foi possível enviar o e-mail de agradecimento:', error.message || error)
+    }
   } catch (error) {
     console.error('Não foi possível enviar o e-mail de agradecimento:', error.message)
   }
 }
 
 export async function sendPasswordReset({ to, name, resetUrl }) {
-  const transport = getTransport()
-  if (!transport) {
-    console.warn('Envio de e-mail desativado: configure SMTP_USER e SMTP_PASSWORD no ambiente.')
+  const resend = getResendClient()
+  if (!resend) {
+    console.warn('Envio de e-mail desativado: configure RESEND_API_KEY no ambiente.')
+    // Fallback: loga o link para não deixar o usuário sem saída em dev
+    console.warn('Link de redefinição (fallback):', resetUrl)
     return
   }
 
   try {
     const safeName = escapeHtml(name)
     const safeResetUrl = escapeHtml(resetUrl)
-    await transport.sendMail({
-      from: config.smtp.from,
-      to,
+    const { error } = await resend.emails.send({
+      from: getFromAddress(),
+      to: [to],
       subject: 'Recuperação de senha - SYSTEM S.A.',
       text: `Olá, ${name}.\n\nUse este link para redefinir sua senha: ${resetUrl}\n\nO link expira em 30 minutos. Se você não solicitou esta alteração, ignore este e-mail.`,
       html: `<p>Olá, <strong>${safeName}</strong>.</p><p>Use o link abaixo para redefinir sua senha:</p><p><a href="${safeResetUrl}">Redefinir senha</a></p><p>O link expira em 30 minutos. Se você não solicitou esta alteração, ignore este e-mail.</p><p>Equipe SYSTEM S.A.</p>`,
     })
+    if (error) {
+      console.error('Não foi possível enviar o e-mail de recuperação:', error.message || error)
+    }
   } catch (error) {
     console.error('Não foi possível enviar o e-mail de recuperação:', error.message)
   }
