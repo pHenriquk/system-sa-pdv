@@ -1,46 +1,13 @@
 {
-  "name": "system-s-a",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
-    "dev:all": "node scripts/dev-all.js",
-    "dev:api": "node server/index.js",
-    "start": "npm run db:migrate && node server/index.js",
-    "start:api": "node server/index.js",
-    "db:migrate": "node scripts/migrate.js",
-    "db:import-ibpt": "node scripts/import-ibpt.js",
-    "build": "vite build",
-    "lint": "eslint .",
-    "test": "node --test",
-    "test:api-health": "node scripts/verify-api-health.js",
-    "test:integration": "node scripts/verify-sales-flow.js",
-    "test:sales-flow": "node scripts/verify-sales-flow.js",
-    "preview": "vite preview"
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "RAILPACK",
+    "buildCommand": "npm run build"
   },
-  "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.6",
-    "fast-xml-parser": "^5.12.2",
-    "helmet": "^9.0.0",
-    "nodemailer": "^11.4.1",
-    "pg": "^8.23.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "resend": "^6.51.3"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "eslint": "^10.17.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.15.0",
-    "vite": "^8.4.5"
-  }
-}
+  "deploy": {
+    "startCommand": "npm start",
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 100,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  }}
