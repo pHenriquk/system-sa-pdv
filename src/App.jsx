@@ -16,6 +16,7 @@ import SalesPage from './pages/SalesPage.jsx'
 import StockPage from './pages/StockPage.jsx'
 import SuppliersPage from './pages/SuppliersPage.jsx'
 import PlatformApprovalsPage from './pages/PlatformApprovalsPage.jsx'
+import logoSystemSa from './assets/logo-system-sa-corporate.png'
 import { getSession, login, logout, requestOrganization, requestPasswordReset, resetPassword } from './services/auth-api.js'
 import './App.css'
 
@@ -81,7 +82,7 @@ function MainApp() {
     return (
       <main className="auth-screen">
         <section className="auth-card" role="alert">
-          <div className="auth-brand"><span className="brand-mark"><span /></span><span className="brand-copy"><strong>SYSTEM S.A.</strong><small>GESTÃO COMERCIAL</small></span></div>
+          <div className="auth-brand"><img className="auth-logo" src={logoSystemSa} alt="SYSTEM S.A. Gestão Comercial" /></div>
           <h1>Não foi possível iniciar</h1>
           <p className="auth-error">{startupError}</p>
           <button type="button" className="auth-submit" onClick={() => {

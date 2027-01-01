@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from '../components/Icon.jsx'
+import logoSystemSa from '../assets/logo-system-sa-corporate.png'
 
 function AuthPage({ onAuthenticate }) {
   const resetToken = new URLSearchParams(window.location.search).get('reset') || ''
@@ -69,8 +70,7 @@ function AuthPage({ onAuthenticate }) {
     <main className="auth-screen">
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-brand">
-          <span className="brand-mark"><span /></span>
-          <span className="brand-copy"><strong>SYSTEM S.A.</strong><small>GESTÃO COMERCIAL</small></span>
+          <img className="auth-logo" src={logoSystemSa} alt="SYSTEM S.A. Gestão Comercial" />
         </div>
         {resetSubmitted ? (
           <>
