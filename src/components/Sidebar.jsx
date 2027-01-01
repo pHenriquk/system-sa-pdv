@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
+import logoSystemSa from '../assets/logo-system-sa-transparent.png'
 
 const navigation = [
   {
@@ -25,6 +26,7 @@ const navigation = [
       { label: 'Financeiro', icon: 'wallet' },
       { label: 'Relatórios', icon: 'report' },
       { label: 'Usuários', icon: 'users' },
+      { label: 'Contrato', icon: 'document' },
       { label: 'Configurações', icon: 'settings' },
     ],
   },
@@ -63,11 +65,7 @@ function Sidebar({ activePage, onNavigate, user, onSignOut, collapsed, mobileOpe
             onClose()
           }}
         >
-          <span className="brand-mark"><span /></span>
-          <span className="brand-copy">
-            <strong>SYSTEM<span> S.A.</span></strong>
-            <small>GESTÃO COMERCIAL</small>
-          </span>
+          <img className="brand-logo" src={logoSystemSa} alt="SYSTEM S.A." />
         </a>
 
         <div className="sidebar-store">

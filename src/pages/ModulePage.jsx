@@ -13,6 +13,7 @@ const moduleDescriptions = {
   Relatórios: 'Acesse análises e relatórios da operação.',
   Usuários: 'Gerencie os acessos da equipe ao sistema.',
   Configurações: 'Personalize as preferências da sua loja.',
+  Contrato: 'Preencha e assine digitalmente o contrato de prestação de serviços.',
 }
 
 function ModulePage({ title }) {

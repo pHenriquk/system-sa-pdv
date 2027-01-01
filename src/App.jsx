@@ -15,7 +15,7 @@ import ProductsPage from './pages/ProductsPage.jsx'
 import SalesPage from './pages/SalesPage.jsx'
 import StockPage from './pages/StockPage.jsx'
 import SuppliersPage from './pages/SuppliersPage.jsx'
-import PlatformApprovalsPage from './pages/PlatformApprovalsPage.jsx'
+import ContractPage from './pages/ContractPage.jsx'
 import { getSession, login, logout, requestOrganization, requestPasswordReset, resetPassword } from './services/auth-api.js'
 import './App.css'
 
@@ -53,7 +53,11 @@ function MainApp() {
 
   async function authenticate(credentials, mode) {
     if (mode === 'register') {
-      return requestOrganization(credentials)
+      await requestOrganization(credentials)
+      const { user: account } = await login(credentials)
+      setUser(account)
+      setActivePage('Dashboard')
+      return { user: account }
     }
     if (mode === 'reset-request') {
       return requestPasswordReset(credentials.email)
@@ -62,8 +66,9 @@ function MainApp() {
       return resetPassword(credentials.token, credentials.password)
     }
 
-    const { user: account } = await login(credentials)
-    setUser(account)
+    const loginResult = await login(credentials)
+    if (loginResult.mfaRequired) return loginResult
+    setUser(loginResult.user)
     setActivePage('Dashboard')
   }
 
@@ -112,6 +117,7 @@ function MainApp() {
   else if (activePage === 'Relatórios') page = <ReportsPage />
   else if (activePage === 'Usuários') page = <UsersPage />
   else if (activePage === 'Configurações') page = <SettingsPage />
+  else if (activePage === 'Contrato') page = <ContractPage user={user} />
   else page = <ModulePage key={activePage} title={activePage} />
 
   return (
@@ -127,9 +133,6 @@ function MainApp() {
 }
 
 function App() {
-  if (window.location.pathname.startsWith('/platform')) {
-    return <PlatformApprovalsPage />
-  }
   return <MainApp />
 }
 

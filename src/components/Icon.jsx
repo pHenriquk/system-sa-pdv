@@ -8,6 +8,7 @@ const paths = {
   truck: <><path d="M3 6h12v12H3zM15 10h4l3 3v5h-7" /><circle cx="7.5" cy="18.5" r="1.5" /><circle cx="18.5" cy="18.5" r="1.5" /></>,
   cart: <><circle cx="9" cy="20" r="1" /><circle cx="19" cy="20" r="1" /><path d="M2 3h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 8H5" /></>,
   receipt: <><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z" /><path d="M8 8h8m-8 4h8m-8 4h4" /></>,
+  document: <><path d="M6 2h9l4 4v16H6z" /><path d="M15 2v5h5M9 11h7M9 15h7M9 19h5" /></>,
   wallet: <><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 9h18M16 14h2M6 5V3h12v2" /></>,
   chart: <><path d="M3 3v18h18" /><path d="m7 14 4-4 4 3 6-7" /><path d="M17 6h4v4" /></>,
   report: <><path d="M4 19V5m0 14h17" /><path d="M8 15v-4m5 4V7m5 8v-6" /></>,

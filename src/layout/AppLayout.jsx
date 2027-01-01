@@ -26,7 +26,7 @@ function AppLayout({ activePage, onNavigate, user, onSignOut, children }) {
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
         <main className="main-content">{children}</main>
-        <footer className="app-footer"><span>© {new Date().getFullYear()} SYSTEM S.A.</span><span>Gestão simples. Resultados melhores.</span><span className="footer-status"><i /> Modo demonstração</span></footer>
+        <footer className="app-footer"><span>© {new Date().getFullYear()} SYSTEM S.A.</span><span>Gestão simples. Resultados melhores.</span><span className="footer-status"><i /> Sistema operacional</span></footer>
       </div>
     </div>
   )
